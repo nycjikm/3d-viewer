@@ -1,0 +1,415 @@
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>KAUST Reef Surveys 2025</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: field-report column (max 1080px); the 3D viewport is the hero, full column width, with video + tools under it. */
+:root{
+  --bg:#f2f5f6; --panel:#ffffff; --fg:#0f2430; --muted:#55707d; --line:#d5dfe3;
+  --accent:#d9572f; --accent-fg:#ffffff; --sea:#0b1c25; --sea-fg:#d9e8ee; --measure:#ffd23f; --track:#38c6d9;
+  --f-head:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d171c; --panel:#132229; --fg:#e3edf0; --muted:#93aab4; --line:#24363f;
+  --accent:#f07a52; --accent-fg:#1a0d08; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d171c; --panel:#132229; --fg:#e3edf0; --muted:#93aab4; --line:#24363f;
+  --accent:#f07a52; --accent-fg:#1a0d08; color-scheme:dark}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.01em}
+h2{font-size:26px} h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:12px}
+.lead{font-size:17px;color:var(--fg)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+ul.key{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:75ch}
+ul.key b{font-weight:600}
+/* viewer */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tabs .tab{font-family:var(--f-head);font-size:17px;font-weight:600;padding:6px 16px}
+.viewer{position:relative;background:var(--sea);border-radius:8px;overflow:hidden;height:clamp(380px,64vh,720px);max-width:100%;touch-action:none}
+.viewer canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;color:var(--sea-fg);font-family:var(--f-mono);font-size:12px}
+.hud .hint{background:rgba(11,28,37,.72);padding:6px 9px;border-radius:5px;max-width:60%}
+.compass{width:46px;height:46px;flex:none;background:rgba(11,28,37,.72);border-radius:50%;display:grid;place-items:center}
+.compass svg{width:34px;height:34px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--sea-fg);font-family:var(--f-mono);font-size:14px;background:var(--sea)}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-130%);background:rgba(11,28,37,.85);color:var(--measure);font-family:var(--f-mono);font-size:12px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .sep{width:1px;height:24px;background:var(--line)}
+.below{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.below{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+video{width:100%;border-radius:6px;background:#000;max-width:100%}
+canvas.alt{width:100%;height:120px;display:block;cursor:pointer}
+.small{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+th.n{text-align:right}
+tr.hl td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+#mlist td{font-size:13px}
+#mlist button{padding:2px 8px;font-size:12px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:14px;margin:0}
+.facts dt{color:var(--muted)} .facts dd{margin:0;font-family:var(--f-mono);font-size:13px}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:75ch}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">BEM KAUST field trial · nadir stereo camera + DVL · ROV Mantis</div>
+  <h1>KAUST reef surveys, December 2025</h1>
+  <p class="lead">Four downward-camera surveys over a Red Sea reef from two dives, rebuilt from the raw stereo recordings into textured 3D models in metres. Rotate, zoom and measure them below.</p>
+  <div class="meta"><span>2025-12-02 (GoPro GPS 06:43–07:14 UTC)</span><span>22.0771 N, 38.7747 E</span><span>ZED X Mini SN52824223 (nadir) + Water Linked DVL A50</span><span>manual flight, ALT_HOLD / POSHOLD</span></div>
+</header>
+
+<section>
+  <h2>How to use this page</h2>
+  <ol class="steps">
+    <li>Pick a survey under <b>3D models</b>. Drag to rotate, scroll or pinch to zoom, right-drag or two fingers to pan. <b>Top view</b> gives a plan view with north up.</li>
+    <li>Press play on the <b>video</b>: the orange dot on the model shows where the camera was. Click the altitude chart to jump.</li>
+    <li>Measure on the textured surface: <b>Distance</b> (two clicks), <b>Path length</b> and <b>Area</b> (click points, then Finish), and <b>Rugosity line</b> (two clicks: surface length ÷ straight length along the bottom, the chain method).</li>
+    <li>Before using a number, check <b>Known limits</b> below for how far that survey's scale can be trusted.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Results in short</h2>
+  <ul class="key">
+    <li><b>Four textured models.</b> Images placed: 119 of 119 (transect 1), 538 of 538 (transect 2), 242 of 242 (dive 2 slope A), 663 of 854 (dive 2 long survey; the last 141 s, flown about 14 m up, did not reconstruct).</li>
+    <li><b>Dive 1:</b> transect 1 is 9.0 × 2.8 m of reef (6.5 million dense points); transect 2 is 26.2 × 3.7 m (27.4 million). <b>Dive 2</b>, flown about 4 m above the bottom: slope A covers about 14 × 13 m with 7 m of relief (7.1 million); the long survey covers about 21 × 35 m (11.1 million).</li>
+    <li><b>Scale comes from the camera itself.</b> Right-eye images are placed in the model and the left–right distance is set to the 49.82 mm stereo baseline. The DVL track length agrees within 6 % (transect 1), 4 % (transect 2) and 10 % (dive 2 slope A). On the dive 2 long survey it does not agree (see Known limits).</li>
+    <li><b>The DVL altitude is not a usable scale.</b> It tracks the stereo range closely (r = 0.94) but reads about 18 % shorter.</li>
+    <li><b>Current pipeline vs the old default settings</b> (transect 1, same 119 images): 2.6× more dense points and 7× more texture pixels per mesh face, for 24 % more run time.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-model">
+  <h2 id="h-model">3D models</h2>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-t1" aria-pressed="true" data-t="t1">Transect 1 · 9 m</button>
+    <button class="tab" id="tab-t2" aria-pressed="false" data-t="t2">Transect 2 · 26 m</button>
+    <button class="tab" id="tab-d2a" aria-pressed="false" data-t="d2a">Dive 2 · slope A</button>
+    <button class="tab" id="tab-d2b" aria-pressed="false" data-t="d2b">Dive 2 · long survey</button>
+    <span class="small" id="dl-note">Each model is 40–70 MB and loads when you open it; use Wi-Fi.</span>
+  </div>
+  <div class="toolbar" aria-label="Viewer tools">
+    <button id="b-track" aria-pressed="true">Vehicle track</button>
+    <button id="b-top">Top view</button>
+    <button id="b-reset">Reset view</button>
+    <span class="sep"></span>
+    <button data-mode="dist" aria-pressed="false">Distance</button>
+    <button data-mode="poly" aria-pressed="false">Path length</button>
+    <button data-mode="area" aria-pressed="false">Area</button>
+    <button data-mode="prof" aria-pressed="false">Rugosity line</button>
+    <button id="b-finish" hidden>Finish</button>
+    <button id="b-cancel" hidden>Cancel</button>
+  </div>
+  <div class="viewer" id="viewer">
+    <div class="labels" id="labels"></div>
+    <div class="hud"><div class="hint" id="hint">Drag to rotate · right-drag or two fingers to pan · scroll or pinch to zoom</div>
+      <div class="compass" title="North"><svg viewBox="-20 -20 40 40" id="compass"><polygon points="0,-16 6,4 0,0 -6,4" fill="#f07a52"/><polygon points="0,16 6,4 0,0 -6,4" fill="#d9e8ee" opacity=".55"/><text x="0" y="-17" fill="#d9e8ee" font-size="9" text-anchor="middle" font-family="monospace" dy="-1">N</text></svg></div></div>
+    <div class="loading" id="loading">Loading model…</div>
+  </div>
+  <div class="below">
+    <div class="card">
+      <h3>Nadir video</h3>
+      <video id="video" controls muted playsinline preload="metadata"></video>
+      <p class="small">The orange dot on the model shows where the camera was at this moment of the video.</p>
+      <canvas class="alt" id="alt" aria-label="DVL altitude over time; click to jump the video"></canvas>
+      <p class="small">DVL altitude over time (m). Click the chart to jump the video.</p>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <p class="small" id="m-help">Pick a tool, then click points on the model. Points snap to the textured surface. <b>Rugosity line</b> follows the reef surface between two points, like a chain laid on the bottom, and reports surface length ÷ straight length. Draw it over continuous surface: where the line crosses a hole in the mesh, the jump to the next surface adds length and raises the value.</p>
+      <div class="scroll"><table id="mlist"><thead><tr><th>#</th><th>Tool</th><th class="n">Result</th><th></th></tr></thead><tbody></tbody></table></div>
+      <canvas class="alt" id="prof" hidden aria-label="Surface profile of the last rugosity line"></canvas>
+      <dl class="facts" id="facts"></dl>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Pipeline comparison, transect 1</h2>
+  <p>Both runs used the same 119 images (89 left, 30 right). The old run uses COLMAP and OpenMVS at default settings. The current run adds affine-shape SIFT with domain-size pooling, guided matching, principal-point refinement, full-resolution dense matching, a thin-structure mesh setting, and texturing on a 0.49 M-face copy of the mesh.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Measure</th><th class="n">Old defaults</th><th class="n">Current</th></tr></thead>
+    <tbody>
+      <tr><td>Images registered</td><td class="n">119 / 119</td><td class="n">119 / 119</td></tr>
+      <tr><td>Mean reprojection error</td><td class="n">0.85 px</td><td class="n">1.03 px</td></tr>
+      <tr><td>Sparse points</td><td class="n">110,337</td><td class="n">125,580</td></tr>
+      <tr class="hl"><td>Dense points</td><td class="n">2,545,528</td><td class="n">6,531,276</td></tr>
+      <tr><td>Full mesh faces</td><td class="n">3,459,133</td><td class="n">6,123,396</td></tr>
+      <tr><td>Faces in the textured mesh</td><td class="n">3,459,133</td><td class="n">492,956</td></tr>
+      <tr class="hl"><td>Texture pixels per face (one 8192² atlas)</td><td class="n">19</td><td class="n">136</td></tr>
+      <tr><td>Sparse stage (features, matching, mapping)</td><td class="n">403 s</td><td class="n">637 s</td></tr>
+      <tr><td>Dense, mesh and texture</td><td class="n">759 s</td><td class="n">800 s</td></tr>
+      <tr><td>Total run time</td><td class="n">1,162 s</td><td class="n">1,437 s</td></tr>
+    </tbody></table></div>
+  <p class="small">The current run's higher reprojection error comes with more, harder matches (affine SIFT); it is a measured difference, not a judgement. Transect 2 with the current pipeline: 538 / 538 images, 1.00 px, 497,971 sparse points, 27,443,705 dense points, 22.5 M-face full mesh, 0.49 M-face textured mesh on two 8192² and one 2048² atlases; sparse stage 6,251 s.</p>
+</section>
+
+<section>
+  <h2>Scale and sensor checks</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Check</th><th class="n">Transect 1</th><th class="n">Transect 2</th><th class="n">Dive 2 slope A</th><th class="n">Dive 2 long</th></tr></thead>
+    <tbody>
+      <tr><td>Stereo pairs used for scale</td><td class="n">30</td><td class="n">135</td><td class="n">61</td><td class="n">164</td></tr>
+      <tr><td>Spread of left–right distance along the model (CV)</td><td class="n">5.3 %</td><td class="n">25.4 %</td><td class="n">4.7 %</td><td class="n">30.1 %</td></tr>
+      <tr><td>DVL-fit scale ÷ baseline scale</td><td class="n">0.948</td><td class="n">0.994</td><td class="n">0.883</td><td class="n">1.531</td></tr>
+      <tr><td>Track length: model vs DVL</td><td class="n">10.93 vs 10.30 m</td><td class="n">47.63 vs 45.76 m</td><td class="n">36.04 vs 32.80 m</td><td class="n">150.2 vs 266.2 m</td></tr>
+      <tr><td>Track shape vs DVL, RMS (baseline scale, IMU up, heading fitted)</td><td class="n">0.28 m</td><td class="n">1.64 m</td><td class="n">1.28 m</td><td class="n">19.1 m</td></tr>
+      <tr><td>Camera tilt from straight down (camera IMU, median)</td><td class="n">2.4°</td><td class="n">14.6°</td><td class="n">7.3°</td><td class="n">7.5°</td></tr>
+    </tbody></table></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Sensor check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>DVL vs camera clock</td><td>Same computer clock. Gyro cross-correlation puts the DVL 0.11 s behind the camera (r = 0.96, transect 2).</td></tr>
+      <tr><td>Stereo depth (NEURAL_PLUS) vs DVL altitude, transect 2</td><td class="mono">ratio 1.22 · r 0.94 · scatter 7.5 cm · 1,234 samples</td></tr>
+      <tr><td>Nadir calibration on the ChArUco recording</td><td>Installed calibration (2025-11-26): the ZED SDK measures the 50 mm board squares at 49.87 mm (median, IQR 49.39–50.35). A refit on the December recording (0.87 px, 0.84 px on held-out frames) measured the board 2.5 % large in the SDK, so the installed calibration was kept.</td></tr>
+      <tr><td>Stereo baseline</td><td class="mono">49.82 mm (installed calibration)</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>How it was made</h2>
+  <ol class="steps">
+    <li>Copied every raw stereo file before opening it (the ZED SDK rewrites damaged files) and matched camera serial numbers to the nadir camera.</li>
+    <li>Checked three calibrations against the ChArUco board recording and kept the one that measures the board correctly.</li>
+    <li>Aligned DVL and camera time by cross-correlating rotation rates from the camera IMU and the DVL attitude.</li>
+    <li>Picked frames by DVL travel, plus every third right-eye frame for scale: every 12 cm on dive 1 (transect 1: 89 + 30, transect 2: 403 + 135), every 20 cm on dive 2 slope A (181 + 61) and every 50 cm on the dive 2 long survey (640 + 214), which is 375 m of DVL travel.</li>
+    <li>COLMAP 4.1 structure from motion, then OpenMVS 2.4 dense points, mesh and texture.</li>
+    <li>Scaled each model to the stereo baseline. Up comes from the camera's own IMU gravity; heading from a yaw-only fit to the DVL track (x east, y north, z up, metres; z = 0 near the lowest seabed).</li>
+    <li>For the web: texture colour balance per model with the red gain capped at 1.6, CLAHE contrast, JPEG quality 82 at full 8192 px.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Known limits</h2>
+  <ul class="key">
+    <li><b>Local scale on transect 2 is less certain.</b> The left–right camera distance varies 25 % along the model (5 % on transect 1). The median is used, so the whole-model scale is sound but short local measurements can be off by several percent.</li>
+    <li><b>Dive 2 long survey: model and DVL disagree.</b> The model's camera track is 150 m, the DVL track 266 m, and their shapes differ by 19 m RMS. Either the DVL dead reckoning drifted over 14 minutes or the model is bent or folded. Not yet separated, so treat lengths on this model as uncertain. The last 141 s, flown about 14 m above the bottom (median DVL altitude), were not placed, nor were 3 images near 377 s.</li>
+    <li><b>Track shape vs DVL</b> differs by 1.6 m RMS on transect 2 and 1.3 m on dive 2 slope A. DVL drift and model bending are not yet separated.</li>
+    <li><b>The DVL attitude does not match the camera.</b> On dive 2 slope A the DVL reports 29° pitch while the camera IMU reports 7° tilt, so the DVL attitude is not used. A mounting offset of the DVL is the likely cause (not verified).</li>
+    <li><b>Colours are not true.</b> Water removes red; on transect 2 the red channel averages 8.8 of 255. The correction is mild on purpose.</li>
+    <li><b>Transect 1 is short:</b> 10.9 m of DVL travel in 95 s, not the 20–30 m remembered. Transect 2 covers 49.6 m in 411 s.</li>
+    <li><b>Dive 2 date is unknown.</b> Its camera clock restarted at power-up and was never set.</li>
+    <li><b>The camera clock was not set</b> during the dive. The date comes from the GoPro GPS on the same day. Site name (Abo Shosha) not confirmed.</li>
+    <li>The original transect-2 nadir file decodes only 231 s; the SDK-repaired copy decodes all 12,342 frames and was used.</li>
+    <li>The web models use the ~0.49 M-face textured mesh with full-resolution textures. The full meshes and dense clouds are in the work folder.</li>
+  </ul>
+</section>
+
+<footer>
+  Work folder: <code>rov_recon_work/kaust_reef_2025/</code> (recon/, scripts/, share/, README.md). All numbers on this page are read from the run logs and output files in that folder. Coordinates of the model: metres, x east, y north, z up.
+</footer>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/build/index.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+const T = {
+  t1: {gltf:'t1_model.json', traj:'t1_traj.json', video:'t1_video.mp4', fps:30, facts:[
+    ['Video','95 s nadir, 2,854 frames'],['DVL travel','10.9 m'],['Model size','9.0 × 2.8 × 0.8 m'],['Images','89 left + 30 right'],['Mesh','492,956 faces, one 8192² texture']]},
+  t2: {gltf:'t2_model.json', traj:'t2_traj.json', video:'t2_video.mp4', fps:25, facts:[
+    ['Video','411 s nadir, 12,342 frames'],['DVL travel','49.6 m'],['Model size','26.2 × 3.7 × 1.1 m'],['Images','403 left + 135 right'],['Mesh','491,722 faces, 2 × 8192² + 2048² textures']]},
+  d2a: {gltf:'d2a_model.json', traj:'d2a_traj.json', video:'d2a_video.mp4', fps:30, facts:[
+    ['Video','192 s nadir, 5,762 frames'],['DVL altitude','4.4 m median'],['Camera tilt (IMU)','7° median'],['Images','181 left + 61 right'],['Mesh','485,133 faces, one 8192² texture']]},
+  d2b: {gltf:'d2b_model.json', traj:'d2b_traj.json', video:'d2b_video.mp4', fps:30, facts:[
+    ['Video','829 s nadir, 24,878 frames'],['DVL altitude','4.1 m median'],['Camera tilt (IMU)','8° median'],['Images placed','663 of 854 (not the last 141 s)'],['Mesh','490,319 faces, 8192² + 2048² textures']]},
+};
+const $ = s => document.querySelector(s);
+const viewer = $('#viewer'), labelsEl = $('#labels'), video = $('#video');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+viewer.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1c25);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 500); camera.up.set(0,0,1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.screenSpacePanning = true;
+const world = new THREE.Group(); scene.add(world);
+const overlay = new THREE.Group(); scene.add(overlay);
+let model = null, meshes = [], trackLine = null, marker = null, traj = null, cur = null, bounds = null, unit = 0.03;
+const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
+
+function resize(){ const w = viewer.clientWidth, h = viewer.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(viewer); resize();
+
+function frame(dir){ // dir: 'oblique' | 'top'
+  const c = bounds.getCenter(new THREE.Vector3()), s = bounds.getSize(new THREE.Vector3());
+  const long = Math.max(s.x, s.y), hfov = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
+  const r = Math.max((long / 2) / Math.tan(hfov), (Math.min(s.x, s.y) / 2) / Math.tan(camera.fov * Math.PI / 360)) * 1.1;
+  controls.target.copy(c);
+  if (dir === 'top') camera.position.set(c.x, c.y - r * 0.001, c.z + r);
+  else { const side = s.x >= s.y ? new THREE.Vector3(0, -0.75, 0.66) : new THREE.Vector3(-0.75, 0, 0.66); camera.position.copy(c).addScaledVector(side, r); }
+  camera.near = r / 500; camera.far = r * 20; camera.updateProjectionMatrix(); controls.update();
+}
+
+function dispose(){
+  clearMeasures();
+  if (model){ model.traverse(o => { if (o.isMesh){ o.geometry.disposeBoundsTree?.(); o.geometry.dispose(); const m = o.material; m.map?.dispose(); m.dispose(); } }); world.remove(model); }
+  overlay.clear(); model = null; meshes = []; trackLine = null; marker = null; traj = null;
+}
+
+async function load(key){
+  if (cur === key) return; cur = key; dispose();
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === key));
+  const t = T[key]; const L = $('#loading'); L.hidden = false; L.textContent = 'Loading model…';
+  $('#facts').innerHTML = t.facts.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  video.src = t.video; drawAlt();
+  const mgr = new THREE.LoadingManager();
+  mgr.onProgress = (u, i, n) => { if (cur === key) L.textContent = `Loading model… file ${i} of ${n}`; };
+  try {
+    const [g, tj] = await Promise.all([new GLTFLoader(mgr).loadAsync(t.gltf), fetch(t.traj).then(r => r.json())]);
+    if (cur !== key) return;
+    model = g.scene; world.add(model);
+    model.traverse(o => { if (o.isMesh){ o.geometry.computeBoundsTree(); meshes.push(o); if (o.material.map) o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+    bounds = new THREE.Box3().setFromObject(model);
+    const s = bounds.getSize(new THREE.Vector3()); unit = Math.max(s.x, s.y) / 300;
+    traj = tj;
+    const pts = tj.t.map((_, i) => new THREE.Vector3(tj.x[i], tj.y[i], tj.z[i]));
+    trackLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0x38c6d9, transparent:true, opacity:.9}));
+    marker = new THREE.Mesh(new THREE.SphereGeometry(unit * 3, 16, 12), new THREE.MeshBasicMaterial({color:0xf07a52}));
+    overlay.add(trackLine, marker); trackLine.visible = marker.visible = $('#b-track').getAttribute('aria-pressed') === 'true';
+    frame('oblique'); drawAlt(); L.hidden = true;
+  } catch (e){ L.textContent = 'Could not load this model: ' + e.message; }
+}
+
+// --- video <-> track
+function trajIndexAt(svoT){ const a = traj.t; let lo = 0, hi = a.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; (a[m] <= svoT ? lo = m : hi = m); } return [lo, hi]; }
+function svoTime(){ return video.currentTime * T[cur].fps / 30; }
+function updateMarker(){
+  if (!traj || !marker) return; const st = svoTime(); const [i, j] = trajIndexAt(st);
+  const f = traj.t[j] > traj.t[i] ? Math.min(1, Math.max(0, (st - traj.t[i]) / (traj.t[j] - traj.t[i]))) : 0;
+  marker.position.set(traj.x[i] + (traj.x[j]-traj.x[i])*f, traj.y[i] + (traj.y[j]-traj.y[i])*f, traj.z[i] + (traj.z[j]-traj.z[i])*f);
+}
+const altC = $('#alt');
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function drawAlt(){
+  const c = altC, w = c.clientWidth, h = c.clientHeight, d = devicePixelRatio; c.width = w*d; c.height = h*d;
+  const g = c.getContext('2d'); g.scale(d, d); g.clearRect(0,0,w,h);
+  if (!traj) return; const A = traj.altitude_m, t = traj.t, tmax = t[t.length-1];
+  const lo = 0, hi = Math.ceil(Math.max(...A) * 2) / 2; const X = v => 28 + (w - 34) * v / tmax, Y = v => h - 18 - (h - 26) * (v - lo) / (hi - lo);
+  g.strokeStyle = css('--line'); g.fillStyle = css('--muted'); g.font = '11px "IBM Plex Mono", monospace'; g.lineWidth = 1;
+  for (let v = 0; v <= hi + 1e-6; v += 0.5){ g.beginPath(); g.moveTo(28, Y(v)); g.lineTo(w - 6, Y(v)); g.stroke(); g.fillText(v.toFixed(1), 0, Y(v) + 4); }
+  const step = tmax > 200 ? 60 : 20; for (let s = 0; s <= tmax; s += step) g.fillText(s + ' s', X(s) - 8, h - 3);
+  g.strokeStyle = css('--track') || '#38c6d9'; g.lineWidth = 1.5; g.beginPath(); A.forEach((a, i) => i ? g.lineTo(X(t[i]), Y(a)) : g.moveTo(X(t[i]), Y(a))); g.stroke();
+  const ph = svoTime(); g.strokeStyle = css('--accent'); g.lineWidth = 2; g.beginPath(); g.moveTo(X(ph), 4); g.lineTo(X(ph), h - 18); g.stroke();
+  altC._x = v => (v - 28) / (w - 34) * tmax;
+}
+altC.addEventListener('click', e => { if (!traj) return; const r = altC.getBoundingClientRect(); const st = Math.max(0, altC._x(e.clientX - r.left)); video.currentTime = st * 30 / T[cur].fps; });
+video.addEventListener('timeupdate', drawAlt); video.addEventListener('seeked', drawAlt);
+new ResizeObserver(drawAlt).observe(altC);
+
+// --- measuring
+let mode = null, picks = [], tmpObjs = [], measures = [], nextId = 1;
+const hint = $('#hint'), HINTS = {dist:'Click two points on the model.', poly:'Click points along a path, then Finish.', area:'Click three or more points around the area, then Finish.', prof:'Click the start and end of the line. The surface between them is followed.'};
+const DEFAULT_HINT = hint.textContent;
+const MCOL = 0xffd23f;
+function setMode(m){
+  cancelPicks(); mode = (mode === m) ? null : m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  $('#b-finish').hidden = $('#b-cancel').hidden = !mode; hint.textContent = mode ? HINTS[mode] : DEFAULT_HINT;
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function dot(p){ const m = new THREE.Mesh(new THREE.SphereGeometry(unit * 1.6, 12, 8), new THREE.MeshBasicMaterial({color:MCOL, depthTest:false})); m.renderOrder = 10; m.position.copy(p); overlay.add(m); return m; }
+function line(pts, closed){ const a = closed ? [...pts, pts[0]] : pts; const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(a), new THREE.LineBasicMaterial({color:MCOL, depthTest:false})); l.renderOrder = 9; overlay.add(l); return l; }
+function cancelPicks(){ tmpObjs.forEach(o => overlay.remove(o)); tmpObjs = []; picks = []; }
+function pickAt(x, y){
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), camera);
+  const h = ray.intersectObjects(meshes, false)[0]; return h ? h.point.clone() : null;
+}
+function surfaceProfile(a, b, n = 400){
+  const out = []; const top = bounds.max.z + 1; const down = new THREE.Vector3(0, 0, -1);
+  for (let i = 0; i <= n; i++){ const f = i / n; const o = new THREE.Vector3(a.x + (b.x-a.x)*f, a.y + (b.y-a.y)*f, top);
+    ray.set(o, down); const h = ray.intersectObjects(meshes, false)[0]; if (h) out.push(h.point.clone()); }
+  return out;
+}
+function pathLen(p){ let s = 0; for (let i = 1; i < p.length; i++) s += p[i].distanceTo(p[i-1]); return s; }
+function areaOf(p){ const n = new THREE.Vector3(); for (let i = 0; i < p.length; i++){ n.add(new THREE.Vector3().crossVectors(p[i], p[(i+1) % p.length])); } return n.length() / 2; }
+function fmtLen(m){ return m < 1 ? (m*100).toFixed(1) + ' cm' : m.toFixed(3) + ' m'; }
+function addMeasure(type, value, objs, anchor, extra){
+  const id = nextId++; const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = value; labelsEl.append(lab);
+  measures.push({id, type, value, objs, anchor, lab, extra});
+  const tr = document.createElement('tr'); tr.innerHTML = `<td class="mono">${id}</td><td>${type}</td><td class="n">${value}</td><td><button aria-label="Delete measurement ${id}">Delete</button></td>`;
+  tr.querySelector('button').onclick = () => { objs.forEach(o => overlay.remove(o)); lab.remove(); tr.remove(); measures = measures.filter(m => m.id !== id); };
+  $('#mlist tbody').append(tr);
+}
+function clearMeasures(){ measures.forEach(m => m.lab.remove()); measures = []; $('#mlist tbody').innerHTML = ''; cancelPicks(); $('#prof').hidden = true; }
+function finish(){
+  if (!mode) return; const p = picks.slice(); const objs = tmpObjs.slice(); tmpObjs = []; picks = [];
+  if (mode === 'poly' && p.length >= 2){ objs.push(line(p)); addMeasure('Path length', fmtLen(pathLen(p)), objs, p[p.length-1]); }
+  else if (mode === 'area' && p.length >= 3){ objs.push(line(p, true)); const c = p.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(p.length); addMeasure('Area', areaOf(p).toFixed(3) + ' m²', objs, c); }
+  else objs.forEach(o => overlay.remove(o));
+}
+$('#b-finish').onclick = finish; $('#b-cancel').onclick = cancelPicks;
+function onPick(p){
+  picks.push(p); tmpObjs.push(dot(p));
+  if (mode === 'dist' && picks.length === 2){ const [a, b] = picks; tmpObjs.push(line([a, b])); const objs = tmpObjs; tmpObjs = []; picks = [];
+    addMeasure('Distance', fmtLen(a.distanceTo(b)), objs, a.clone().lerp(b, .5)); }
+  else if (mode === 'prof' && picks.length === 2){ const [a, b] = picks; const pr = surfaceProfile(a, b); const objs = tmpObjs; tmpObjs = []; picks = [];
+    if (pr.length < 10){ objs.forEach(o => overlay.remove(o)); hint.textContent = 'Too little surface under that line. Try again inside the model.'; return; }
+    objs.push(line(pr)); const surf = pathLen(pr), straight = pr[0].distanceTo(pr[pr.length-1]);
+    addMeasure('Rugosity line', `${fmtLen(straight)} · rugosity ${(surf/straight).toFixed(3)}`, objs, pr[pr.length >> 1]); drawProfile(pr); }
+  else if (mode === 'poly' && picks.length > 1){ tmpObjs.push(line(picks.slice(-2))); }
+  else if (mode === 'area' && picks.length > 1){ tmpObjs.push(line(picks.slice(-2))); }
+}
+function drawProfile(pr){
+  const c = $('#prof'); c.hidden = false; const w = c.clientWidth, h = c.clientHeight, d = devicePixelRatio; c.width = w*d; c.height = h*d;
+  const g = c.getContext('2d'); g.scale(d, d); const s = [0]; for (let i = 1; i < pr.length; i++){ const dx = pr[i].x - pr[0].x, dy = pr[i].y - pr[0].y; s.push(Math.hypot(dx, dy)); }
+  const zs = pr.map(p => p.z), zmin = Math.min(...zs), zmax = Math.max(...zs), L = s[s.length-1]; const span = Math.max(zmax - zmin, 0.05);
+  const X = v => 6 + (w - 12) * v / L, Y = v => h - 18 - (h - 30) * (v - zmin) / span;
+  g.fillStyle = css('--muted'); g.font = '11px "IBM Plex Mono", monospace';
+  g.fillText(`surface profile · ${L.toFixed(2)} m long · relief ${(zmax - zmin).toFixed(2)} m`, 6, h - 3);
+  g.strokeStyle = '#d4a514'; g.lineWidth = 1.5; g.beginPath(); pr.forEach((p, i) => i ? g.lineTo(X(s[i]), Y(p.z)) : g.moveTo(X(s[i]), Y(p.z))); g.stroke();
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || !mode || !meshes.length) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
+  if (moved > 5) return; const p = pickAt(e.clientX, e.clientY); if (p) onPick(p);
+});
+renderer.domElement.addEventListener('dblclick', () => { if (mode === 'poly' || mode === 'area') finish(); });
+
+$('#b-track').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); if (trackLine) trackLine.visible = marker.visible = on; };
+$('#b-top').onclick = () => bounds && frame('top');
+$('#b-reset').onclick = () => bounds && frame('oblique');
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => load(b.dataset.t));
+
+const compass = $('#compass'), v3 = new THREE.Vector3();
+function placeLabels(){
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  for (const m of measures){ v3.copy(m.anchor).project(camera); const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    m.lab.style.display = vis ? '' : 'none'; if (vis){ m.lab.style.left = ((v3.x + 1) / 2 * w) + 'px'; m.lab.style.top = ((1 - v3.y) / 2 * h) + 'px'; } }
+  const d = new THREE.Vector3().subVectors(controls.target, camera.position); const az = Math.atan2(d.x, d.y);
+  compass.style.transform = `rotate(${(-az * 180 / Math.PI).toFixed(1)}deg)`;
+}
+renderer.setAnimationLoop(() => { controls.update(); updateMarker(); placeLabels(); renderer.render(scene, camera); });
+window.dashDebug = { get measures(){ return measures.map(m => [m.type, m.value]); }, toScreen(x, y, z){ const r = renderer.domElement.getBoundingClientRect(); v3.set(x, y, z).project(camera); return {x: r.left + (v3.x + 1) / 2 * r.width, y: r.top + (1 - v3.y) / 2 * r.height}; }, pick(x, y){ const p = pickAt(x, y); return p && p.toArray(); }, get ready(){ return meshes.length > 0 && $('#loading').hidden; } };
+load('t1');
+</script>
