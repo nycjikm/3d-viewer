@@ -1,69 +1,49 @@
 # 3D Reconstruction Viewer
 
-Interactive browser-based viewer for underwater coral reef 3D reconstructions.
-Built with [Three.js](https://threejs.org/). Hosted on GitHub Pages.
+Browser viewers for underwater 3D reconstructions made with the Mantis ROV
+(BlueROV2 with ZED stereo cameras). Models are built with COLMAP (structure from motion)
+and OpenMVS (dense reconstruction, meshing, texturing). Built with [Three.js](https://threejs.org/)
+and hosted on GitHub Pages. No install or login is needed.
 
-## Live viewer
+## KAUST reef surveys 2025
 
-**[https://nycjikm.github.io/3d-viewer/](https://nycjikm.github.io/3d-viewer/)**
+**[nycjikm.github.io/3d-viewer/reef/](https://nycjikm.github.io/3d-viewer/reef/)**
 
-Access requires a password (shared separately).
+An interactive report on four coral reef surveys filmed with the downward-looking camera:
 
-## Features
+| Survey | Area covered |
+|---|---|
+| Transect 1 | 9 m transect |
+| Transect 2 | 26 m transect |
+| Dive 2, slope A | about 14 × 13 m reef slope |
+| Dive 2, long survey | about 21 × 35 m |
 
-- Password-protected access — model files are AES-256-GCM encrypted at rest
-- Multi-layer panel (toggle layers on/off like MeshLab)
-- Supports textured OBJ meshes and PLY point clouds
-- Real-time download progress bar
-- Free 360° rotation (TrackballControls)
+On each model you can:
+- rotate and zoom it, or switch to a top view;
+- measure distance, path length, area and a rugosity line, in metres;
+- show the vehicle track, linked to the survey video.
 
-## Current models
+The page explains how scale and orientation were obtained and which measurements to trust.
 
-### Optillium – Double Aruco
+## Model gallery
 
-Coral reef section scanned with the Mantis ROV using stereo ZED camera.
-Reconstructed with COLMAP (SfM) + OpenMVS (dense MVS + texturing).
+**[nycjikm.github.io/3d-viewer/](https://nycjikm.github.io/3d-viewer/)**
 
-| Layer | Type | Description |
-|-------|------|-------------|
-| Textured Mesh (filtered) | OBJ | Best quality, mild outlier filter |
-| Textured Mesh (raw) | OBJ | Original mesh before filtering |
-| Dense Point Cloud | PLY | Raw MVS point cloud |
-| Point Cloud (mild filter) | PLY | After mild statistical filter |
-| Point Cloud (strong filter) | PLY | After aggressive filter |
-| Mesh Structure | PLY | Mesh geometry without texture |
+A layer viewer for earlier test reconstructions: two tree structures and two reef transects at
+Abo Shosha. Textured meshes (OBJ) and point clouds (PLY) can be toggled on and off, with free
+360° rotation.
 
-## Adding a new model
+## Repository layout
 
-1. Encrypt your files:
-   ```bash
-   # Copy model files into models/
-   cp your_model.obj models/
-   # Add the file to FILES list in encrypt.py, then run:
-   python3 encrypt.py
-   ```
+| Path | Content |
+|---|---|
+| `reef/` | Reef survey report (single page, models, videos) |
+| `index.html`, `app.js`, `styles.css` | Model gallery |
+| `models/` | Gallery model files |
 
-2. Add an entry to the `MODELS` array in `app.js`:
-   ```js
-   {
-     name: "Your Model Name",
-     description: "Short description",
-     icon: "🐠",
-     layers: [
-       {
-         name: "Textured Mesh",
-         type: "obj",
-         obj: "models/your_model.obj",
-         mtl: "models/your_model.mtl",
-         tex: "models/your_model_texture.png",
-         size: "XX MB", color: "#4e9fff", visible: true,
-       },
-     ],
-   }
-   ```
+## Adding a model to the gallery
 
-3. Push and GitHub Pages will redeploy automatically.
-
-## Pipeline
-
-Reconstruction pipeline code: [3d-reconstruction-pipeline](https://github.com/nycjikm/3d-reconstruction-pipeline)
+1. Copy the OBJ/MTL/texture or PLY files into `models/<name>/`.
+2. Add an entry to the `MODELS` array in `app.js`: a name, a description and one entry per
+   layer (`type`, file paths, size, colour, visible).
+3. Push. GitHub Pages redeploys automatically.
